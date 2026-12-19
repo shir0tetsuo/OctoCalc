@@ -190,6 +190,7 @@ void draw_bitmap_spi(int x1, int y1, int width, int height, int scale, int fc, i
     int i, j, k, m, n;
     char f[3], b[3];
     int vertCoord, horizCoord, XStart, XEnd, YEnd;
+    int bytes_per_row = (width + 7) / 8;
     char *p = 0;
     union colourmap {
         char rgbbytes[4];
@@ -233,7 +234,7 @@ void draw_bitmap_spi(int x1, int y1, int width, int height, int scale, int fc, i
                 for (m = 0; m < scale; m++) {                        // repeat pixels to scale in the x axis
                     if (horizCoord++ < 0) continue;                  // we have not reached the left margin
                     if (horizCoord > hres) continue;                 // we are beyond the right margin
-                    if ((bitmap[((i * width) + k) / 8] >> (((height * width) - ((i * width) + k) - 1) % 8)) & 1) {
+                    if (bitmap[(i * bytes_per_row) + (k / 8)] & (1 << (7 - (k % 8)))) {
                         hw_send_spi((uint8_t *) &f, 3);
                     } else {
                         if (bc == -1) {
@@ -328,18 +329,20 @@ void draw_rect_spi(int x1, int y1, int x2, int y2, int c) {
 void lcd_print_char( int fc, int bc, char c, int orientation) {
     unsigned char *p, *fp, *np = NULL;
     int modx, mody, scale = 0x01;
-    int height, width;
+    int height, width, bytes_per_row, glyph_size;
 
     // to get the +, - and = chars for font 6 we fudge them by scaling up font 1
     fp = (unsigned char *) MainFont;
 
     height = fp[1];
     width = fp[0];
+    bytes_per_row = (width + 7) / 8;
+    glyph_size = bytes_per_row * height;
     modx = mody = 0;
     //printf("fp %d, c %d ,height %d width %d\n",fp,c, height,width);
 
     if (c >= fp[2] && c < fp[2] + fp[3]) {
-        p = fp + 4 + (int) (((c - fp[2]) * height * width) / 8);
+        p = fp + 4 + (int) ((c - fp[2]) * glyph_size);
         //printf("p = %d\n",p);
         np = p;
 

@@ -13,6 +13,7 @@ add_library(lcdspi INTERFACE)
 
 target_sources(lcdspi INTERFACE
         lcdspi.c
+        buffer.c
         )
 
 target_link_libraries(lcdspi INTERFACE  pico_stdlib hardware_spi)

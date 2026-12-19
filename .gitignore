@@ -55,3 +55,7 @@ Mkfile.old
 
 # build folder
 build/
+
+.venv/
+sideload/
+src/winfont/
